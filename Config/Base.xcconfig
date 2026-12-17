@@ -1,0 +1,12 @@
+// Shared build settings. Per-machine overrides go in Config/Local.xcconfig (gitignored):
+//
+//   DEVELOPMENT_TEAM = ABCDE12345
+//   PRODUCT_BUNDLE_IDENTIFIER = com.yourname.WindowResizer   // optional
+//
+// A real team matters: macOS ties the Accessibility permission to the app's code-signing
+// identity, so an ad-hoc signed build loses its permission on every rebuild.
+
+PRODUCT_BUNDLE_IDENTIFIER = com.windowresizer.WindowResizer
+DEVELOPMENT_TEAM =
+
+#include? "Local.xcconfig"
