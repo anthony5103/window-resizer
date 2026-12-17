@@ -1,179 +1,129 @@
 # Window Resizer
 
-A macOS menu bar application that allows you to resize the active window according to a customizable grid pattern.
+A macOS menu bar app that resizes the active window to a region of a customizable grid, plus one-key snapping to halves and full screen.
 
 <img width="810" height="1046" alt="image" src="https://github.com/user-attachments/assets/748d6807-353e-4465-add3-534f7b1b385b" />
 
 ## Features
 
-- **Menu Bar Integration**: Access the window resizer from the menu bar with a hashtag icon
-- **Customizable Grid**: Configure grid patterns from 1x1 to 8x8 (rows x columns), default 4x4
-- **Visual Grid Selection**: Click and drag to select grid squares visually with hover highlighting
-- **Smart Window Resizing**: Automatically resizes the frontmost window to match selected grid cells
-- **Quick Snap Buttons**: One-click shortcuts for common window positions (left, right, top, bottom, full screen)
-- **Keyboard Shortcuts**: Global hotkeys for quick snap actions (⌘⌥ + Arrow Keys)
+- **Menu bar app**: no Dock icon; click the `#` icon to open the grid
+- **Customizable grid**: 1x1 to 8x8 (rows x columns), default 4x4, remembered between launches
+- **Visual selection**: click or drag across cells to choose a region
+- **Quick snap**: left, right, top, bottom and full-screen buttons
+- **Global hotkeys**: ⌘⌥ + arrow keys, ⌘⌥F (the key press is consumed, so it never reaches the frontmost app)
+- **Multi-display aware**: the window is placed on the display it's currently on
+- **Launch at login**: one toggle in the right-click menu
 
 ## Requirements
 
-- macOS 13.0 (Ventura) or later
-- Accessibility permissions (required for window management)
+- macOS 14 (Sonoma) or later
+- Xcode 16 or later (developed and tested with Xcode 27)
+- An Apple ID added to Xcode for code signing (see [Signing](#signing))
 
-## Setup Instructions
+## Setup
 
-### 1. Build and Install the Application
-
-Use the provided build script to build, install, and set up the application to run at login:
-
-```bash
-./build.sh
-```
-
-This script will:
-
-- Build the application in release mode
-- Install the binary to `/usr/local/bin/WindowResizer`
-- Set up LaunchAgents to run the app at login
-- Start the application automatically
-
-**Alternative: Manual Build**
-
-If you prefer to build manually:
+### 1. Build
 
 ```bash
-swift build -c release
+git clone https://github.com/anthony5103/window-resizer
+cd window-resizer
 ```
 
-Or open in Xcode:
+Tell the build which team to sign with. Either open `WindowResizer.xcodeproj` in Xcode and pick your **Team** under the **WindowResizer** target > **Signing & Capabilities**, or create `Config/Local.xcconfig` (gitignored):
+
+```
+DEVELOPMENT_TEAM = YOURTEAMID
+PRODUCT_BUNDLE_IDENTIFIER = com.yourname.WindowResizer   # optional
+```
+
+Then build:
 
 ```bash
-open Package.swift
+xcodebuild -project WindowResizer.xcodeproj -scheme WindowResizer \
+  -configuration Release -derivedDataPath build build
 ```
 
-### 2. Grant Accessibility Permissions
+The app is produced at `build/Build/Products/Release/WindowResizer.app`. (Pressing ⌘R in Xcode also works, but runs the app from Xcode's own build folder.)
 
-1. Go to **System Settings** > **Privacy & Security** > **Accessibility**
-2. Click the lock icon and enter your password
-3. Click the **+** button and add the WindowResizer application (located at `/usr/local/bin/WindowResizer`)
-4. Ensure it's enabled (checkbox is checked)
-
-### 3. Run the Application
-
-If installed via `./build.sh`, the application will start automatically and run at login.
-
-To run manually:
+### 2. Install
 
 ```bash
-/usr/local/bin/WindowResizer
+cp -R build/Build/Products/Release/WindowResizer.app /Applications/
+open /Applications/WindowResizer.app
 ```
 
-Or if building manually:
+Install it in `/Applications`: launch at login remembers the app's location. To update later, quit the app from its right-click menu, repeat steps 1 and 2, and relaunch.
 
-```bash
-swift run
-```
+### 3. Grant Accessibility access
+
+On first launch macOS asks for Accessibility access, which is required to move other apps' windows. If the prompt doesn't appear, click the menu bar icon and choose **Open Settings**. Enable **Window Resizer** in **System Settings > Privacy & Security > Accessibility**. Until access is granted the menu bar icon shows a warning triangle; the app re-checks when you grant it and whenever you open its menu.
+
+### 4. Launch at login (optional)
+
+Right-click the menu bar icon and choose **Launch at Login**. You can also manage it in **System Settings > General > Login Items**.
 
 ## Usage
 
-1. **Select a Window**: Click on the application window you want to resize to make it active
-2. **Open Grid Selector**:
-   - **Left-click** the hashtag (#) icon in the menu bar to open the grid selector popover
-   - **Right-click** the icon to access the menu with quick grid presets
-3. **Configure Grid**:
-   - Use the steppers in the popover to set custom rows and columns (default: 4x4)
-   - Or use the right-click menu to quickly select preset grid patterns (1x1, 2x2, 3x3, 4x4, etc.)
-4. **Select Grid Cells**:
-   - Hover over cells to see them highlighted
-   - Click on a single cell to select it
-   - Click and drag from one cell to another to select a range of cells
-5. **Resize**: Click the "Resize Window" button to apply the resize
+1. Click the window you want to resize.
+2. Click the `#` menu bar icon.
+3. Click or drag across grid cells, then press **Resize Window**.
 
-### Quick Snap Shortcuts
+Right-click the icon for grid presets, Launch at Login and Quit.
 
-For faster window management, use the quick snap buttons or keyboard shortcuts:
+### Quick snap hotkeys
 
-**Quick Snap Buttons:**
+| Shortcut | Action |
+| --- | --- |
+| ⌘⌥← | Left half |
+| ⌘⌥→ | Right half |
+| ⌘⌥↑ | Top half |
+| ⌘⌥↓ | Bottom half |
+| ⌘⌥F | Fill the screen's visible area |
 
-- **Left** - Snap window to left half of screen
-- **Right** - Snap window to right half of screen
-- **Top** - Snap window to top half of screen
-- **Bottom** - Snap window to bottom half of screen
-- **Full** - Snap window to full screen
+## Signing
 
-**Keyboard Shortcuts:**
+macOS ties the Accessibility permission to the app's code-signing identity, so signing matters here:
 
-- **⌘⌥←** (Cmd+Option+Left Arrow) - Snap to left half
-- **⌘⌥→** (Cmd+Option+Right Arrow) - Snap to right half
-- **⌘⌥↑** (Cmd+Option+Up Arrow) - Snap to top half
-- **⌘⌥↓** (Cmd+Option+Down Arrow) - Snap to bottom half
-- **⌘⌥F** (Cmd+Option+F) - Full screen
+| Setup | Result |
+| --- | --- |
+| Apple Development certificate (your own Apple ID in Xcode) | Stable identity: the permission survives rebuilds and updates. A free Apple ID should work (Xcode creates a "Personal Team"); this project has been tested with a paid-account certificate. |
+| No team configured | The build fails with "Signing requires a development team". Pick a team as described above. |
+| No Apple account (ad-hoc) | Builds with `DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual`, but each rebuild gets a new identity, so you must remove and re-add the app in the Accessibility list after every rebuild. |
 
-These shortcuts work globally from any application, so you can quickly resize windows without opening the popover!
+The app runs without the App Sandbox, which would block control of other apps' windows, and with the hardened runtime enabled. Sharing a prebuilt `.app` with other people requires Developer ID signing and notarization (the paid Apple Developer Program); otherwise Gatekeeper blocks it.
 
-### Example Use Cases
-
-**Quick Snap (Fastest)**:
-
-- Use the quick snap buttons or keyboard shortcuts for instant window positioning
-- Perfect for common layouts like side-by-side windows or full screen
-
-**Left Side (4x4 grid)**:
-
-- Select column A, rows 1, 2, 3, and 4 (the leftmost column)
-
-**Top Right Quarter (4x4 grid)**:
-
-- Select columns C and D, rows 1 and 2 (top right quadrant)
-
-**Custom Region**:
-
-- Select any rectangular region by dragging from one corner to another
-- Great for precise window placement
-
-## Project Structure
+## Project structure
 
 ```
+WindowResizer.xcodeproj
+Config/Base.xcconfig            Shared build settings (bundle ID, team override hook)
 WindowResizer/
-├── WindowResizerApp.swift    # Main app entry point and menu bar setup
-├── GridSelectionView.swift         # Grid UI and selection logic
-└── Info.plist                      # App configuration
+├── WindowResizerApp.swift      App entry point, menu bar item, popover, right-click menu
+├── AppModel.swift              Observable state: grid size (persisted), permission, launch at login
+├── WindowManager.swift         Accessibility API: find, move and resize windows
+├── FrameCalculator.swift       Pure grid / snap geometry (top-left coordinates)
+├── HotkeyManager.swift         Global hotkeys via Carbon RegisterEventHotKey
+└── GridSelectionView.swift     SwiftUI grid and quick-snap UI
 ```
-
-## Development
-
-The application uses:
-
-- **SwiftUI** for the user interface
-- **AppKit** for menu bar integration
-- **Accessibility APIs** for window management
 
 ## Troubleshooting
 
-**Window doesn't resize:**
+**Window doesn't resize**
+- Check that Accessibility access is enabled (the icon shows a warning triangle when it isn't).
+- If you rebuilt with a different signing identity, remove Window Resizer from the Accessibility list and add it again.
+- Full-screen windows and windows that don't allow resizing are skipped; the popover shows why.
 
-- Ensure Accessibility permissions are granted
-- Make sure the target window is the frontmost/active window
-- Some system windows may not be resizable
+**Hotkeys don't work**
+- Another app may already own the same shortcut, or a second copy of Window Resizer is running. Quit the other copy.
 
-**Menu bar icon doesn't appear:**
+**Launch at login does nothing**
+- Make sure the app is in `/Applications`, then toggle it again. If macOS asks for approval, allow it in **System Settings > General > Login Items**.
 
-- Check that the app is running
-- Look for the hashtag/number icon in the menu bar
-- Restart the application if needed
-
-**LaunchAgents installation fails:**
-If the build script fails when setting up LaunchAgents, you may need to fix folder ownership. Run these commands and then try `./build.sh` again:
-
-```bash
-sudo chown -R $(whoami) ~/Library/LaunchAgents
-chmod 700 ~/Library/LaunchAgents
-```
-
-**Application not starting at login:**
-
-- Check that the plist file exists: `~/Library/LaunchAgents/com.windowresizer.plist`
-- Verify the binary exists: `/usr/local/bin/WindowResizer`
-- Manually start with: `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.windowresizer.plist`
-
-## License
-
-Copyright © 2024. All rights reserved.
+**Upgrading from the old `build.sh` version**
+- Remove the old LaunchAgent and binary:
+  ```bash
+  launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/com.windowresizer.plist
+  rm ~/Library/LaunchAgents/com.windowresizer.plist
+  sudo rm /usr/local/bin/WindowResizer
+  ```
+- Remove the old `/usr/local/bin/WindowResizer` entry from the Accessibility list.

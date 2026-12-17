@@ -1,5 +1,19 @@
-.build/
 .DS_Store
+
+# Xcode
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.dSYM
+*.app
+dist/
+
+# Per-machine signing settings (see Config/Base.xcconfig)
+Config/Local.xcconfig
+
+# Legacy SwiftPM / editors
+.build/
 .swiftpm/
 .vscode/
 .cursor/
